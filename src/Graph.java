@@ -1,6 +1,5 @@
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -30,14 +29,26 @@ public class Graph {
             throw new IllegalArgumentException("Both vertices must exist before adding an edge.");
         }
 
-        if (!adjacencyList.get(from).contains(to)) {
-            adjacencyList.get(from).add(to);
-            edges.add(new Edge(vertices.get(from), vertices.get(to)));
+        if (from == to) {
+            return; // reject self-loop
         }
 
-        if (!directed && !adjacencyList.get(to).contains(from)) {
-            adjacencyList.get(to).add(from);
+        if (directed) {
+            if (!hasEdge(from, to)) {
+                adjacencyList.get(from).add(to);
+                edges.add(new Edge(vertices.get(from), vertices.get(to)));
+            }
+        } else {
+            if (!hasEdge(from, to) && !hasEdge(to, from)) {
+                adjacencyList.get(from).add(to);
+                adjacencyList.get(to).add(from);
+                edges.add(new Edge(vertices.get(from), vertices.get(to)));
+            }
         }
+    }
+
+    private boolean hasEdge(int from, int to) {
+        return adjacencyList.containsKey(from) && adjacencyList.get(from).contains(to);
     }
 
     public void printGraph() {
@@ -87,28 +98,20 @@ public class Graph {
 
         List<Integer> order = new ArrayList<>();
         Set<Integer> visited = new LinkedHashSet<>();
-        Deque<Integer> stack = new ArrayDeque<>();
 
-        stack.push(start);
+        dfsRecursive(start, visited, order);
+        return order;
+    }
 
-        while (!stack.isEmpty()) {
-            int current = stack.pop();
+    private void dfsRecursive(int current, Set<Integer> visited, List<Integer> order) {
+        visited.add(current);
+        order.add(current);
 
-            if (!visited.contains(current)) {
-                visited.add(current);
-                order.add(current);
-
-                List<Integer> neighbors = adjacencyList.get(current);
-                for (int i = neighbors.size() - 1; i >= 0; i--) {
-                    int neighbor = neighbors.get(i);
-                    if (!visited.contains(neighbor)) {
-                        stack.push(neighbor);
-                    }
-                }
+        for (int neighbor : adjacencyList.get(current)) {
+            if (!visited.contains(neighbor)) {
+                dfsRecursive(neighbor, visited, order);
             }
         }
-
-        return order;
     }
 
     private void validateStartVertex(int start) {

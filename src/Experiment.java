@@ -41,14 +41,18 @@ public class Experiment {
 
         results.add(result);
 
+        System.out.println("======================================");
+        System.out.println("GRAPH SIZE: " + g.getVertexCount());
+
         if (g.getVertexCount() == 10) {
-            System.out.println("=== SMALL GRAPH (10 vertices) ===");
             g.printGraph();
-            System.out.println();
-            g.bfs(startVertex);
-            g.dfs(startVertex);
-            System.out.println();
         }
+
+        System.out.println("BFS traversal from vertex 0: " + bfsOrder);
+        System.out.println("DFS traversal from vertex 0: " + dfsOrder);
+        System.out.println("BFS time: " + result.bfsTime + " ns");
+        System.out.println("DFS time: " + result.dfsTime + " ns");
+        System.out.println();
     }
 
     public void runMultipleTests() {
