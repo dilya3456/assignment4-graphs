@@ -4,5 +4,6 @@ public class Main {
 
         experiment.runMultipleTests();
         experiment.printResults();
+        experiment.runBonusDijkstraDemo();
     }
 }

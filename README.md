@@ -149,3 +149,68 @@ DFS does not guarantee the shortest path. It may also go deeply into one branch 
 This assignment helped me understand graph representation using an adjacency list and the difference between BFS and DFS. BFS explores the graph level by level, while DFS goes deeper before backtracking.
 
 I also learned that graph structure affects traversal order and that both algorithms generally follow the expected complexity `O(V + E)`. The main challenge was implementing the graph structure correctly and making the output clear and readable.
+
+## Bonus Task: Dijkstra’s Algorithm
+
+For the bonus task, I implemented **Dijkstra’s Algorithm** to find the shortest path from a starting vertex to all other vertices in a **weighted graph**.
+
+### Purpose
+The goal of this bonus task was to extend the original graph project so that the graph could store **edge weights** and support **shortest path calculation** from one selected starting vertex.
+
+### What I changed
+To implement this task, I made the following changes:
+- extended the `Edge` class by adding a `weight` field
+- updated the graph structure to support **weighted edges**
+- added an overloaded method `addEdge(int from, int to, int weight)`
+- implemented the method `dijkstra(int start)` in the `Graph` class
+- added a bonus demonstration in the `Experiment` class
+
+### How the algorithm works
+Dijkstra’s Algorithm starts from one selected vertex and calculates the shortest distance from that vertex to all other vertices in the graph.
+
+The algorithm works as follows:
+1. The start vertex gets distance `0`
+2. All other vertices are initialized with a very large value, which represents infinity
+3. The algorithm repeatedly selects the **unvisited vertex with the smallest current distance**
+4. Then it checks all connected weighted edges and updates distances if a shorter path is found
+5. This process continues until all reachable vertices are processed
+
+In my implementation, I used:
+- an array for distances
+- an array for visited vertices
+- simple loops
+
+I did **not** use a priority queue, because the task explicitly allowed a simpler implementation. 
+
+### Why weighted edges are needed
+BFS and DFS only traverse the graph, but they do not calculate the shortest weighted path.  
+Dijkstra’s Algorithm requires **weights on edges**, because it compares path costs and always chooses the currently cheapest path.
+
+### Program Output
+The bonus part of the program prints:
+- the **weighted graph representation**
+- the **shortest distance from the starting vertex to every other vertex**
+
+This makes it easy to verify that the algorithm works correctly.
+
+### Example of output meaning
+If the program prints:
+
+- `V0 -> 0`
+- `V1 -> 3`
+- `V2 -> 2`
+
+this means:
+- the distance from the start vertex to `V0` is `0`
+- the shortest distance to `V1` is `3`
+- the shortest distance to `V2` is `2`
+## Bonus Screenshots
+
+### Weighted graph output
+![Weighted graph output](docs/screenshots/bonus-weighted-graph.png)
+
+### Dijkstra output
+![Dijkstra output](docs/screenshots/bonus-dijkstra-output.png)
+### Conclusion
+This bonus task extended the original graph traversal system into a **weighted graph system**.  
+While BFS and DFS are used for traversal, **Dijkstra’s Algorithm** is used for shortest path calculation. This addition made the project more complete and showed the difference between simple traversal algorithms and path-finding algorithms.

@@ -1,5 +1,6 @@
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Set;
 public class Graph {
     private final Map<Integer, Vertex> vertices = new LinkedHashMap<>();
     private final Map<Integer, List<Integer>> adjacencyList = new LinkedHashMap<>();
+    private final Map<Integer, List<Edge>> weightedAdjacencyList = new LinkedHashMap<>();
     private final List<Edge> edges = new ArrayList<>();
     private final boolean directed;
 
@@ -21,28 +23,47 @@ public class Graph {
         if (!vertices.containsKey(v.getId())) {
             vertices.put(v.getId(), v);
             adjacencyList.put(v.getId(), new ArrayList<>());
+            weightedAdjacencyList.put(v.getId(), new ArrayList<>());
         }
     }
 
     public void addEdge(int from, int to) {
+        addEdge(from, to, 1);
+    }
+
+    public void addEdge(int from, int to, int weight) {
         if (!vertices.containsKey(from) || !vertices.containsKey(to)) {
             throw new IllegalArgumentException("Both vertices must exist before adding an edge.");
         }
 
         if (from == to) {
-            return; // reject self-loop
+            return;
+        }
+
+        if (weight < 0) {
+            throw new IllegalArgumentException("Weight must be non-negative.");
         }
 
         if (directed) {
             if (!hasEdge(from, to)) {
                 adjacencyList.get(from).add(to);
-                edges.add(new Edge(vertices.get(from), vertices.get(to)));
+
+                Edge edge = new Edge(vertices.get(from), vertices.get(to), weight);
+                weightedAdjacencyList.get(from).add(edge);
+                edges.add(edge);
             }
         } else {
             if (!hasEdge(from, to) && !hasEdge(to, from)) {
                 adjacencyList.get(from).add(to);
                 adjacencyList.get(to).add(from);
-                edges.add(new Edge(vertices.get(from), vertices.get(to)));
+
+                Edge forward = new Edge(vertices.get(from), vertices.get(to), weight);
+                Edge backward = new Edge(vertices.get(to), vertices.get(from), weight);
+
+                weightedAdjacencyList.get(from).add(forward);
+                weightedAdjacencyList.get(to).add(backward);
+
+                edges.add(forward);
             }
         }
     }
@@ -55,6 +76,17 @@ public class Graph {
         System.out.println("Graph representation (Adjacency List):");
         for (Map.Entry<Integer, List<Integer>> entry : adjacencyList.entrySet()) {
             System.out.println("V" + entry.getKey() + " -> " + entry.getValue());
+        }
+    }
+
+    public void printWeightedGraph() {
+        System.out.println("Weighted graph representation:");
+        for (Map.Entry<Integer, List<Edge>> entry : weightedAdjacencyList.entrySet()) {
+            List<String> connections = new ArrayList<>();
+            for (Edge edge : entry.getValue()) {
+                connections.add(edge.getDestination().getId() + "(w=" + edge.getWeight() + ")");
+            }
+            System.out.println("V" + entry.getKey() + " -> " + connections);
         }
     }
 
@@ -112,6 +144,60 @@ public class Graph {
                 dfsRecursive(neighbor, visited, order);
             }
         }
+    }
+
+    public void dijkstra(int start) {
+        validateStartVertex(start);
+
+        int n = vertices.size();
+        int[] distances = new int[n];
+        boolean[] visited = new boolean[n];
+
+        Arrays.fill(distances, Integer.MAX_VALUE);
+        distances[start] = 0;
+
+        for (int count = 0; count < n; count++) {
+            int current = getMinDistanceVertex(distances, visited);
+            if (current == -1) {
+                break;
+            }
+
+            visited[current] = true;
+
+            for (Edge edge : weightedAdjacencyList.get(current)) {
+                int neighbor = edge.getDestination().getId();
+                int weight = edge.getWeight();
+
+                if (!visited[neighbor]
+                        && distances[current] != Integer.MAX_VALUE
+                        && distances[current] + weight < distances[neighbor]) {
+                    distances[neighbor] = distances[current] + weight;
+                }
+            }
+        }
+
+        System.out.println("Dijkstra shortest paths from vertex " + start + ":");
+        for (int i = 0; i < n; i++) {
+            if (distances[i] == Integer.MAX_VALUE) {
+                System.out.println("V" + i + " -> unreachable");
+            } else {
+                System.out.println("V" + i + " -> " + distances[i]);
+            }
+        }
+    }
+
+    private int getMinDistanceVertex(int[] distances, boolean[] visited) {
+        int minDistance = Integer.MAX_VALUE;
+        int minIndex = -1;
+
+        for (int i = 0; i < distances.length; i++) {
+            if (!visited[i] && distances[i] < minDistance) {
+                minDistance = distances[i];
+                minIndex = i;
+            }
+        }
+
+        return minIndex;
     }
 
     private void validateStartVertex(int start) {
